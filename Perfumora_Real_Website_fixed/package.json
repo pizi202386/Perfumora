@@ -1,0 +1,9 @@
+{
+  "name": "perfumora-store",
+  "version": "1.0.0",
+  "description": "Perfumora — real perfume e-commerce site with Supabase auth and JazzCash/Easypaisa payments",
+  "private": true,
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0"
+  }
+}

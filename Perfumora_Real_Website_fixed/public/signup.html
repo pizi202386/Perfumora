@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sign Up — Perfumora</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<header id="siteHeader"></header>
+
+<section class="form-page">
+  <div class="form-card">
+    <h2>Create Your Account</h2>
+    <div id="notConfiguredMsg" style="display:none;background:#3a1f00;color:#ffcf7a;padding:12px;border-radius:8px;font-size:13px;margin-bottom:16px;">
+      Supabase isn't connected yet, so accounts can't be created. Add your Project URL + anon key in <code>public/js/config.js</code> (see README.md Step 2).
+    </div>
+    <form id="signupForm" onsubmit="return handleSignup(event)">
+      <div class="field">
+        <label>Full Name</label>
+        <input type="text" id="fullName" required />
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="email" required />
+      </div>
+      <div class="field">
+        <label>Password (min 6 characters)</label>
+        <input type="password" id="password" required minlength="6" />
+      </div>
+      <button type="submit" class="btn btn-gold btn-block" id="signupBtn">Sign Up</button>
+      <div class="form-msg" id="formMsg"></div>
+    </form>
+    <div class="form-footer">
+      Already have an account? <a href="login.html">Login</a>
+    </div>
+  </div>
+</section>
+
+<footer id="siteFooter"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/supabaseClient.js"></script>
+<script src="js/products.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/layout.js"></script>
+<script>
+  async function handleSignup(evt) {
+    evt.preventDefault();
+    const msg = document.getElementById("formMsg");
+    const btn = document.getElementById("signupBtn");
+    const fullName = document.getElementById("fullName").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    btn.disabled = true;
+    btn.textContent = "Creating account...";
+    msg.className = "form-msg";
+    msg.textContent = "";
+
+    const { data, error } = await signUpUser(fullName, email, password);
+
+    btn.disabled = false;
+    btn.textContent = "Sign Up";
+
+    if (error) {
+      msg.className = "form-msg error";
+      msg.textContent = error.message;
+      return false;
+    }
+
+    msg.className = "form-msg success";
+    msg.textContent = "Account created! Check your email to confirm, then log in.";
+    setTimeout(() => (window.location.href = "login.html"), 1800);
+    return false;
+  }
+
+  if (!window.perfumoraSupabase) {
+    document.getElementById("notConfiguredMsg").style.display = "block";
+  }
+</script>
+</body>
+</html>

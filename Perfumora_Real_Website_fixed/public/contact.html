@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Contact Us — Perfumora</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<header id="siteHeader"></header>
+<section class="form-page">
+  <div class="form-card">
+    <h2>Contact Us</h2>
+    <form onsubmit="handleContact(event)">
+      <div class="field"><label>Name</label><input type="text" required /></div>
+      <div class="field"><label>Email</label><input type="email" required /></div>
+      <div class="field"><label>Message</label><textarea rows="4" required></textarea></div>
+      <button type="submit" class="btn btn-gold btn-block">Send Message</button>
+      <div class="form-msg" id="contactMsg"></div>
+    </form>
+  </div>
+</section>
+<footer id="siteFooter"></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/supabaseClient.js"></script>
+<script src="js/products.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/layout.js"></script>
+<script>
+  function handleContact(evt) {
+    evt.preventDefault();
+    const msg = document.getElementById("contactMsg");
+    msg.className = "form-msg success";
+    msg.textContent = "Thanks! We'll get back to you within 24 hours.";
+    // NOTE: wire this to a Supabase table or email service (e.g. Resend)
+    // for real message delivery — see README.md.
+    evt.target.reset();
+    return false;
+  }
+</script>
+</body>
+</html>

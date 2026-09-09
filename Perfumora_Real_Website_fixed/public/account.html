@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>My Account — Perfumora</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<header id="siteHeader"></header>
+
+<section class="section container">
+  <h2 class="section-title">My Account</h2>
+
+  <div class="account-grid">
+    <div class="account-nav">
+      <a href="#" class="active">My Orders</a>
+      <a href="#" onclick="signOutUser(); return false;">Logout</a>
+    </div>
+
+    <div>
+      <div class="form-card" style="max-width:none;margin-bottom:24px;">
+        <h2 style="text-align:left;">Profile</h2>
+        <p id="profileName" style="color:#ccc;"></p>
+        <p id="profileEmail" class="muted"></p>
+      </div>
+
+      <h3 style="color:var(--gold);margin-bottom:14px;">Order History</h3>
+      <div id="ordersList"><p class="muted">Loading orders...</p></div>
+    </div>
+  </div>
+</section>
+
+<footer id="siteFooter"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/supabaseClient.js"></script>
+<script src="js/products.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/layout.js"></script>
+<script>
+  async function loadAccount() {
+    const user = await requireLogin("account.html");
+    if (!user) return;
+
+    document.getElementById("profileName").textContent =
+      (user.user_metadata && user.user_metadata.full_name) || "Perfumora Customer";
+    document.getElementById("profileEmail").textContent = user.email;
+
+    const ordersEl = document.getElementById("ordersList");
+
+    // Orders table is protected by Row Level Security — a user can
+    // only ever see rows where user_id = their own auth.uid().
+    const { data: orders, error } = await window.perfumoraSupabase
+      .from("orders")
+      .select("id, subtotal, discount_code, discount_amount, shipping_fee, total_amount, status, payment_method, payment_ref, created_at, order_items(name, price, qty)")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      ordersEl.innerHTML = `<p class="muted">Could not load orders (${error.message}). Make sure supabase/schema.sql has been run on your project.</p>`;
+      return;
+    }
+
+    if (!orders || !orders.length) {
+      ordersEl.innerHTML = `<p class="muted">You haven't placed any orders yet. <a href="shop.html" style="color:var(--gold)">Start shopping</a></p>`;
+      return;
+    }
+
+    ordersEl.innerHTML = orders.map(o => `
+      <div class="order-card">
+        <div class="order-head">
+          <strong>Order #${o.id.slice(0, 8)}</strong>
+          <span class="status-badge status-${o.status}">${o.status}</span>
+        </div>
+        <div class="muted" style="margin-bottom:8px;">
+          ${new Date(o.created_at).toLocaleString()} · ${o.payment_method || "-"} ${o.payment_ref ? "· Ref: " + o.payment_ref : ""}
+        </div>
+        <div>
+          ${(o.order_items || []).map(it => `<div class="summary-row"><span>${it.name} × ${it.qty}</span><span>${formatPrice(it.price * it.qty)}</span></div>`).join("")}
+        </div>
+        ${o.discount_amount > 0 ? `<div class="summary-row" style="color:var(--success);"><span>Discount ${o.discount_code ? "(" + o.discount_code + ")" : ""}</span><span>- ${formatPrice(o.discount_amount)}</span></div>` : ""}
+        <div class="summary-row"><span>Shipping</span><span>${formatPrice(o.shipping_fee || 0)}</span></div>
+        <div class="summary-row total"><span>Total</span><span>${formatPrice(o.total_amount)}</span></div>
+      </div>
+    `).join("");
+  }
+
+  loadAccount();
+</script>
+</body>
+</html>

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Shop — Perfumora</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<header id="siteHeader"></header>
+
+<section class="section container">
+  <h2 class="section-title">All Perfumes</h2>
+
+  <div style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-bottom:30px;">
+    <input type="text" id="searchInput" placeholder="Search perfumes..." style="max-width:260px;" oninput="applyFilters()" />
+    <select id="categoryFilter" style="max-width:200px;" onchange="applyFilters()">
+      <option value="">All Categories</option>
+    </select>
+  </div>
+
+  <div class="grid" id="shopGrid"></div>
+</section>
+
+<footer id="siteFooter"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/supabaseClient.js"></script>
+<script src="js/products.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/layout.js"></script>
+<script>
+  function populateCategories() {
+    const select = document.getElementById("categoryFilter");
+    const cats = [...new Set(PRODUCTS.map(p => p.category))];
+    cats.forEach(c => {
+      const opt = document.createElement("option");
+      opt.value = c;
+      opt.textContent = c;
+      select.appendChild(opt);
+    });
+  }
+
+  function applyFilters() {
+    const q = document.getElementById("searchInput").value.toLowerCase();
+    const cat = document.getElementById("categoryFilter").value;
+    const filtered = PRODUCTS.filter(p =>
+      p.name.toLowerCase().includes(q) && (!cat || p.category === cat)
+    );
+    renderProductGrid("shopGrid", filtered);
+  }
+
+  (async () => {
+    await loadProducts();
+    populateCategories();
+    applyFilters();
+  })();
+</script>
+</body>
+</html>

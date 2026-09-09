@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Product — Perfumora</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<header id="siteHeader"></header>
+
+<section class="section container" id="productSection">
+  <p class="text-center">Loading...</p>
+</section>
+
+<section class="section container">
+  <h2 class="section-title">You May Also Like</h2>
+  <div class="grid" id="relatedGrid"></div>
+</section>
+
+<footer id="siteFooter"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/supabaseClient.js"></script>
+<script src="js/products.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/layout.js"></script>
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const section = document.getElementById("productSection");
+  let product = null;
+
+  (async () => {
+    await loadProducts();
+    product = getProductById(params.get("id"));
+    renderProduct();
+  })();
+
+  function renderProduct() {
+  if (!product) {
+    section.innerHTML = `<p class="empty-msg">Product not found. <a href="shop.html" style="color:var(--gold)">Back to shop</a></p>`;
+  } else {
+    document.title = `${product.name} — Perfumora`;
+    section.innerHTML = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start;">
+        <img src="${product.image}" alt="${product.name}" style="border-radius:14px;width:100%;max-height:520px;object-fit:cover;" />
+        <div>
+          <h1 style="color:var(--gold);margin-bottom:8px;">${product.name}</h1>
+          <p class="muted" style="margin-bottom:14px;">${product.category}</p>
+          <div class="price" style="font-size:26px;margin-bottom:18px;">
+            ${formatPrice(product.price)}
+            ${product.oldPrice ? `<span class="old">${formatPrice(product.oldPrice)}</span>` : ""}
+          </div>
+          <p style="color:#ccc;margin-bottom:26px;line-height:1.7;">${product.description}</p>
+          <div style="display:flex;gap:12px;align-items:center;margin-bottom:20px;">
+            <label for="qty" class="muted">Qty</label>
+            <input type="number" id="qty" value="1" min="1" style="width:80px;" />
+          </div>
+          <div style="display:flex;gap:14px;">
+            <button class="btn btn-gold" style="flex:1;" onclick="addWithQty()">Add to Cart</button>
+            <button class="btn btn-outline" style="flex:1;" onclick="buyNow()">Buy Now</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const related = PRODUCTS.filter(p => p.id !== product.id && p.category === product.category).slice(0, 4);
+    renderProductGrid("relatedGrid", related.length ? related : PRODUCTS.filter(p => p.id !== product.id).slice(0, 4));
+  }
+  }
+
+  function addWithQty() {
+    const qty = Math.max(1, parseInt(document.getElementById("qty").value, 10) || 1);
+    for (let i = 0; i < qty; i++) cartAdd(product.id);
+  }
+
+  function buyNow() {
+    addWithQty();
+    window.location.href = "cart.html";
+  }
+</script>
+</body>
+</html>

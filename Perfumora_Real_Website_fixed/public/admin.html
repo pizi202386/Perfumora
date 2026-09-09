@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Admin Panel — Perfumora</title>
+<link rel="stylesheet" href="css/style.css" />
+<style>
+  .admin-tabs { display: flex; gap: 10px; margin-bottom: 26px; flex-wrap: wrap; }
+  .admin-tab { padding: 10px 20px; border-radius: 8px; background: var(--black-2); border: 1px solid #333; cursor: pointer; }
+  .admin-tab.active { background: var(--gold); color: #000; font-weight: 700; border-color: var(--gold); }
+  .admin-table { width: 100%; border-collapse: collapse; background: var(--black-2); border: 1px solid #222; border-radius: 10px; overflow: hidden; }
+  .admin-table th, .admin-table td { padding: 12px 14px; border-bottom: 1px solid #222; text-align: left; font-size: 14px; }
+  .admin-table th { color: var(--gray); text-transform: uppercase; font-size: 12px; }
+  .admin-table img { width: 44px; height: 44px; object-fit: cover; border-radius: 6px; }
+  .admin-section { display: none; }
+  .admin-section.active { display: block; }
+  .inline-actions { display: flex; gap: 8px; }
+  .inline-actions button { padding: 6px 12px; font-size: 12.5px; border-radius: 6px; border: 1px solid #444; background: #1c1c1c; color: #fff; }
+  .inline-actions button.danger { border-color: var(--danger); color: var(--danger); }
+  .toggle-pill { padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 700; }
+  .toggle-pill.on { background: rgba(55,214,122,.15); color: var(--success); }
+  .toggle-pill.off { background: rgba(255,82,82,.15); color: var(--danger); }
+</style>
+</head>
+<body>
+
+<header id="siteHeader"></header>
+
+<section class="section container" id="adminGate">
+  <p class="text-center">Checking admin access...</p>
+</section>
+
+<section class="section container" id="adminContent" style="display:none;">
+  <h2 class="section-title">Admin Panel</h2>
+
+  <div class="stat-grid" id="statGrid">
+    <div class="stat-card"><div class="stat-value" id="statProducts">–</div><div class="stat-label">Products</div></div>
+    <div class="stat-card"><div class="stat-value" id="statOrders">–</div><div class="stat-label">Total Orders</div></div>
+    <div class="stat-card"><div class="stat-value" id="statPaid">–</div><div class="stat-label">Paid Orders</div></div>
+    <div class="stat-card"><div class="stat-value" id="statRevenue">–</div><div class="stat-label">Revenue (Paid)</div></div>
+  </div>
+
+  <div class="admin-tabs">
+    <div class="admin-tab active" data-tab="products">Products</div>
+    <div class="admin-tab" data-tab="discounts">Discount Codes</div>
+    <div class="admin-tab" data-tab="orders">Orders</div>
+  </div>
+
+  <!-- ===== PRODUCTS TAB ===== -->
+  <div class="admin-section active" id="tab-products">
+    <div class="form-card" style="max-width:none;margin-bottom:26px;">
+      <h2 style="text-align:left;">Add / Update Product</h2>
+      <form onsubmit="return saveProduct(event)">
+        <input type="hidden" id="pEditId" />
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+          <div class="field"><label>Name</label><input type="text" id="pName" required /></div>
+          <div class="field"><label>Category</label><input type="text" id="pCategory" required placeholder="Woody, Floral, Fresh..." /></div>
+          <div class="field"><label>Price (PKR)</label><input type="number" id="pPrice" required min="0" /></div>
+          <div class="field"><label>Old Price (optional, shows a discount strike-through)</label><input type="number" id="pOldPrice" min="0" /></div>
+          <div class="field" style="grid-column:1/-1;"><label>Image path or URL</label><input type="text" id="pImage" required placeholder="images/noir-secret.jpg or https://..." /></div>
+          <div class="field" style="grid-column:1/-1;"><label>Description</label><textarea id="pDescription" rows="2" required></textarea></div>
+        </div>
+        <div style="display:flex;gap:12px;">
+          <button type="submit" class="btn btn-gold" id="pSaveBtn">Save Product</button>
+          <button type="button" class="btn btn-outline" onclick="resetProductForm()">Clear</button>
+        </div>
+        <div class="form-msg" id="pMsg"></div>
+      </form>
+    </div>
+
+    <table class="admin-table">
+      <thead><tr><th>Image</th><th>Name</th><th>Category</th><th>Price</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="productsBody"><tr><td colspan="6">Loading...</td></tr></tbody>
+    </table>
+  </div>
+
+  <!-- ===== DISCOUNTS TAB ===== -->
+  <div class="admin-section" id="tab-discounts">
+    <div class="form-card" style="max-width:none;margin-bottom:26px;">
+      <h2 style="text-align:left;">Create Discount Code</h2>
+      <form onsubmit="return saveDiscount(event)">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;">
+          <div class="field"><label>Code</label><input type="text" id="dCode" required style="text-transform:uppercase;" placeholder="EID20" /></div>
+          <div class="field"><label>Percent Off (%)</label><input type="number" id="dPercent" required min="1" max="100" /></div>
+          <div class="field"><label>Expires (optional)</label><input type="date" id="dExpiry" /></div>
+        </div>
+        <button type="submit" class="btn btn-gold">Create Code</button>
+        <div class="form-msg" id="dMsg"></div>
+      </form>
+    </div>
+
+    <table class="admin-table">
+      <thead><tr><th>Code</th><th>Discount</th><th>Expires</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="discountsBody"><tr><td colspan="5">Loading...</td></tr></tbody>
+    </table>
+  </div>
+
+  <!-- ===== ORDERS TAB ===== -->
+  <div class="admin-section" id="tab-orders">
+    <table class="admin-table">
+      <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Method</th><th>Status</th><th>Date</th></tr></thead>
+      <tbody id="ordersBody"><tr><td colspan="7">Loading...</td></tr></tbody>
+    </table>
+  </div>
+</section>
+
+<footer id="siteFooter"></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/supabaseClient.js"></script>
+<script src="js/products.js"></script>
+<script src="js/cart.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/layout.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
